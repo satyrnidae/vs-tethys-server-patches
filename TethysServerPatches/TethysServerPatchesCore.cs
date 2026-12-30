@@ -114,6 +114,19 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryPatchCategory("emberlandssleepers");
         }
 
+        if (api.ModLoader.IsModEnabled("improvedmetallurgy"))
+        {
+            Logger.Notification("Patching category improvedmetallurgystainlesssteel");
+            TryPatchCategory("improvedmetallurgystainlesssteel");
+        }
+
+        if (api.Side == EnumAppSide.Server && api.ModLoader.IsModEnabled("chandeliercraft")
+            && Configuration.ChandelierCraftPatches.MigrateToV3)
+        {
+            Logger.Notification("Patching category chandeliercraftmigration");
+            TryPatchCategory("chandeliercraftmigration");
+        }
+
         var rightClickPickupConflict = api.ModLoader.IsModEnabled("vsrightclickpickup")
             || api.ModLoader.IsModEnabled("clicktopick") || api.ModLoader.IsModEnabled("precisepickedup");
         if (!rightClickPickupConflict)
@@ -204,6 +217,8 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryUnpatchCategory("immersivesawingcompat");
             TryUnpatchCategory("dead-playermodellib");
             TryUnpatchCategory("emberlandssleepers");
+            TryUnpatchCategory("chandeliercraftmigration");
+            TryUnpatchCategory("improvedmetallurgystainlesssteel");
         }
         NetworkChannel = null;
         HarmonyInstance = null;

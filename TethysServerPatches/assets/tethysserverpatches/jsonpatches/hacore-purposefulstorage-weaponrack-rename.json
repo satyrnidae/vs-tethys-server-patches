@@ -1,0 +1,42 @@
+[
+  // purposefulstorage 2.3.0 renamed config/transformations/weapons/longweapons.json to
+  // weaponrack.json. hacore 2.1.7 still patches the old name, so its great swords, longswords and
+  // doublebit axes lose their weapon rack placement and each patch logs an error. Point those
+  // three patches (indices 8, 16 and 22 of hacore's file) at the new name.
+  {
+    "priority": 9999,
+    "side": "server",
+    "op": "Replace",
+    "file": "hacore:patches/purposefulstorage/hacore",
+    "path": "/8/file",
+    "value": "purposefulstorage:config/transformations/weapons/weaponrack",
+    "dependsOn": [
+      { "modId": "hacore" },
+      { "modId": "purposefulstorage" }
+    ]
+  },
+  {
+    "priority": 9999,
+    "side": "server",
+    "op": "Replace",
+    "file": "hacore:patches/purposefulstorage/hacore",
+    "path": "/16/file",
+    "value": "purposefulstorage:config/transformations/weapons/weaponrack",
+    "dependsOn": [
+      { "modId": "hacore" },
+      { "modId": "purposefulstorage" }
+    ]
+  },
+  {
+    "priority": 9999,
+    "side": "server",
+    "op": "Replace",
+    "file": "hacore:patches/purposefulstorage/hacore",
+    "path": "/22/file",
+    "value": "purposefulstorage:config/transformations/weapons/weaponrack",
+    "dependsOn": [
+      { "modId": "hacore" },
+      { "modId": "purposefulstorage" }
+    ]
+  }
+]
