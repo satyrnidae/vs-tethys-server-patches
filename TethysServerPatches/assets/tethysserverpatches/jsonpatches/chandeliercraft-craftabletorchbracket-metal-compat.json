@@ -18,5 +18,33 @@
     "dependsOn": [
       { "modId": "chandeliercraft" }
     ]
+  },
+  // Improved Metallurgy 1.3.1 also brings in aluminum and duralumin. Its aluminum ingot texture only
+  // exists in its own domain, so that variant needs an explicit texture.
+  {
+    "priority": 9999,
+    "side": "Server",
+    "file": "game:blocktypes/metal/craftabletorchbracket",
+    "op": "AddMerge",
+    "path": "/variantgroups/0/states",
+    "value": [ "aluminum", "duralumin" ],
+    "dependsOn": [
+      { "modId": "chandeliercraft" },
+      { "modId": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "priority": 9999,
+    "side": "Server",
+    "file": "game:blocktypes/metal/craftabletorchbracket",
+    "op": "Add",
+    "path": "/texturesByType",
+    "value": {
+      "*-aluminum-*": { "material": { "base": "improved_metallurgy:block/metal/ingot/aluminum" } }
+    },
+    "dependsOn": [
+      { "modId": "chandeliercraft" },
+      { "modId": "improvedmetallurgy" }
+    ]
   }
 ]

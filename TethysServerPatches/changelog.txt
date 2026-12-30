@@ -1,3 +1,9 @@
+v2.0.11
+- Better Hoe
+  - Fix Desire Paths compat failing to load with Better Hoe 2.0.6 (CanTransformIntoStonePath gained a parameter)
+- ChandelierCraft
+  - Add the missing aluminum and duralumin torch brackets, fixing two recipe errors with Improved Metallurgy 1.3.1
+
 v2.0.10
 - HA Core x Purposeful Storage
   - Fix great sword, longsword and doublebit axe placement on weapon racks with Purposeful Storage 2.3.0+ (transformation file renamed)

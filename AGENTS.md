@@ -78,7 +78,7 @@ Patches are applied only when the target mod is enabled. Method resolution uses 
 
 **Resolving targets**
 - Look methods up at runtime with `AccessTools.Method(...)`, including the parameter types when there are overloads. For types in third-party mods, use `AccessTools.TypeByName(...)`.
-- Always handle a missing type or method: log an error naming the category, then `yield break` (or return `null` from `TargetMethod()`).
+- Always handle a missing type or method: log an error naming the category, then `yield break`. Don't return `null` from `TargetMethod()`: Harmony throws, and the rest of the category isn't applied.
 
 **Categories and gating**
 - Apply a category with `TryPatchCategory("<category>")` in `StartPre()`, and add the matching `TryUnpatchCategory` call in `Dispose()`. It catches and logs failures, so one broken patch doesn't stop the others.
