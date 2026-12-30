@@ -1,0 +1,16 @@
+issue_fields:
+  - name: feature-request.md
+    title: "✨ Feature request"
+    label: enhancement
+  - name: bug-report.md
+    title: "🐛 Bug report"
+    label: bug
+  - name: question.md
+    title: "❓ Question"
+    label: enhancement
+
+labels:
+  enhancement:
+    color: "f4d58e"
+  bug:
+    color: "d73a4a"
