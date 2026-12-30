@@ -1,3 +1,11 @@
+v2.0.10
+- HA Core x Purposeful Storage
+  - Fix great sword, longsword and doublebit axe placement on weapon racks with Purposeful Storage 2.3.0+ (transformation file renamed)
+- ChandelierCraft
+  - Add migration from ChandelierCraft 2.x to 3.x (ChandelierCraftPatches/MigrateToV3, default true): placed and stored chandeliers, candle cups, sconces and torch brackets keep their metal, candle count and orientation
+  - Rusty chandeliers become vanilla chandeliers; dyed, scented, wax and coloured-flame candles in holders become plain candles
+  - Does nothing while ChandelierCraft 2.x is installed. Back up the world before updating ChandelierCraft: converted blocks can't be read by 2.x
+
 v2.0.9
 - Add new lamellar armor textures and recipes for iron, meteoric iron, and steel
 - Refactor patching logic to use TryPatchCategory and TryUnpatchCategory methods for improved error handling
@@ -25,12 +33,6 @@ v2.0.9
   - Prevent duplicate "headbangbell" animation by disabling stale top-level copy
 - Vanilla Fixes
   - Fix a client crash (ArgumentOutOfRangeException in TextureAtlasManager.RegenMipMaps) that could occur a few seconds after an abrupt server disconnect, when a deferred mipmap regen task ran against a stale atlas index
-- HA Core x Purposeful Storage
-  - Fix great sword, longsword and doublebit axe placement on weapon racks with Purposeful Storage 2.3.0+ (transformation file renamed)
-- ChandelierCraft
-  - Add migration from ChandelierCraft 2.x to 3.x (ChandelierCraftPatches/MigrateToV3, default true): placed and stored chandeliers, candle cups, sconces and torch brackets keep their metal, candle count and orientation
-  - Rusty chandeliers become vanilla chandeliers; dyed, scented, wax and coloured-flame candles in holders become plain candles
-  - Does nothing while ChandelierCraft 2.x is installed. Back up the world before updating ChandelierCraft: converted blocks can't be read by 2.x
 
 v2.0.8
 - Unchisel
