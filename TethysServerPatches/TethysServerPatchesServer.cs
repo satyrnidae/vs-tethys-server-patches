@@ -3,6 +3,7 @@ using TethysServerPatches.Config;
 using TethysServerPatches.Utils;
 using Vintagestory.API.Common;
 using Vintagestory.API.Config;
+using Vintagestory.API.MathTools;
 using Vintagestory.API.Server;
 using Vintagestory.GameContent;
 
@@ -25,6 +26,17 @@ namespace TethysServerPatches
             api.Event.PlayerJoin += Event_PlayerJoin;
             api.Event.PlayerNowPlaying += Event_PlayerNowPlaying;
 
+            if (Configuration.ChandelierCraftPatches.MigrateToV3 && api.ModLoader.IsModEnabled("chandeliercraft"))
+            {
+                var oldBlocks = ChandelierCraftMigrationUtil.Initialize(api, Logger);
+                if (oldBlocks > 0)
+                {
+                    Logger.Notification(
+                        $"[chandeliercraftmigration] {oldBlocks} old ChandelierCraft block types will be converted as chunks and inventories load.");
+                    api.Event.ChunkColumnLoaded += Event_ChunkColumnLoaded;
+                }
+            }
+
             if (Configuration.EmberlandsSleepersPatches.Enabled && Configuration.EmberlandsSleepersPatches.SafeDisconnectBackup)
             {
                 var pendingBackups = EmberlandsSleepersSafeDisconnectUtil.PendingBackupCount(api);
@@ -36,8 +48,23 @@ namespace TethysServerPatches
             }
         }
 
+        private void Event_ChunkColumnLoaded(Vec2i chunkCoord, IWorldChunk[] chunks)
+        {
+            var converted = ChandelierCraftMigrationUtil.ConvertColumn(ServerApi, chunkCoord, chunks, Logger);
+            if (converted > 0)
+            {
+                Logger.Notification(
+                    $"[chandeliercraftmigration] Converted {converted} block(s) in chunk column {chunkCoord.X}, {chunkCoord.Y}.");
+            }
+        }
+
         public override void Dispose()
         {
+            if (ServerApi != null)
+            {
+                ServerApi.Event.ChunkColumnLoaded -= Event_ChunkColumnLoaded;
+            }
+            ChandelierCraftMigrationUtil.Clear();
             base.Dispose();
             if (ServerApi != null)
             {

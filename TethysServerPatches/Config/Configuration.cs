@@ -18,6 +18,13 @@ public class Configuration
     public LongTermFoodPatchOptions LongTermFoodPatches = new();
     public CureFirewoodTweaks CureFirewoodPatches = new();
     public EmberlandsSleepersPatchOptions EmberlandsSleepersPatches = new();
+    public ChandelierCraftPatchOptions ChandelierCraftPatches = new();
+}
+
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
+public class ChandelierCraftPatchOptions
+{
+    public bool MigrateToV3 = true;
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
