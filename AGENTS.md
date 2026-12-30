@@ -6,21 +6,40 @@ This file provides guidance to coding agents when working with code in this repo
 
 **TethysServerPatches** is a Vintage Story mod providing compatibility patches and server-specific tweaks. It patches other mods at runtime using HarmonyLib and applies JSON asset patches for recipes and game data. Mod ID: `tethysserverpatches`. Targets Vintage Story 1.22 only (.NET 10.0). No multi-version support is intended.
 
+When this document and the code disagree, trust the code (`CakeBuild/`, the `.csproj`, `TethysServerPatchesCore.cs`).
+
 ## Build
 
-```powershell
+```bash
 # Full build + package (validates JSON, compiles, zips release)
-.\build.ps1
+./build.sh          # Linux/macOS
+.\build.ps1         # Windows
 
-# Skip JSON validation
-.\build.ps1 --skipJsonValidation=true
+# Skip JSON validation while assets are work in progress
+./build.sh --skipJsonValidation=true
 ```
 
-The build script wraps `dotnet run --project CakeBuild/CakeBuild.csproj`. Output goes to `bin/Release/Mods/mod/publish/`; release zip lands in `Releases/tethysserverpatches/`.
+Both scripts wrap `dotnet run --project CakeBuild/CakeBuild.csproj`. `$VINTAGE_STORY` must point at a game or server install, because the `.csproj` references its DLLs.
 
-There are no automated tests — validation is manual in a running Vintage Story instance.
+- **Order:** `ValidateJson` → `Build` (clean, then publish) → `Package`, defined in `CakeBuild/Program.cs`. If a step fails, rerun the whole build. There is no separate packaging command.
+- **JSON validation** parses every `TethysServerPatches/assets/**/*.json`; one invalid file fails the build.
+- **Output:** compiled files go to `TethysServerPatches/bin/Release/Mods/mod/publish/`. `Package` then writes the unpacked mod to `Releases/tethysserverpatches/` and the zip to `Releases/tethysserverpatches_<version>.zip`.
+- **`Package` empties `Releases/` first**, so copy out any older zip you want to keep.
+- `CakeBuild/Program.cs` only does packaging. Read it when adding build flags or changing output paths, not for gameplay logic.
+
+There are no automated tests and no linter — the build only checks that the code compiles and the JSON parses. Validation is manual in a running Vintage Story instance.
 
 ## Architecture
+
+### Layout
+
+Source and assets live under `TethysServerPatches/`, not at the repo root. Paths in the rest of this document are relative to that folder unless they start with `CakeBuild/`, `Releases/` or `softdeps`.
+
+- `Config/Configuration.cs` — all config classes
+- `Patches/` — Harmony patch classes
+- `State/`, `Utils/` — shared state and helpers used by the patches
+- `Behaviors/` — block behaviors registered by this mod
+- `assets/` — JSON patches, recipes, shapes, textures and translations
 
 ### Mod System Hierarchy
 
@@ -33,9 +52,13 @@ ModSystem (Vintage Story base)
 
 `TethysServerPatchesCore.StartPre()` is the initialization entry point. It creates the Harmony instance, loads `Configuration`, and activates the appropriate Harmony patch categories based on which mods are detected (`api.ModLoader.IsModEnabled(modid)`). `ExecuteOrder` is 1.0 so this mod loads early.
 
+Client-only categories (`interactionhelpfix`, `grindingwheelnullfix`, `mipmapregenboundsfix`) are applied in `TethysServerPatchesClient.cs` instead.
+
 ### Configuration (`Config/Configuration.cs`)
 
-Loaded from `assets/tethysserverpatches/modid.json` at server startup and transmitted to clients via ProtoBuf over a named network channel. All config classes use `[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]`. Each feature section has an `Enabled` flag; Harmony patches check this flag in their prefix before doing anything.
+Loaded with `api.LoadModConfig` from `tethysserverpatches.json` in the server's `ModConfig` folder at startup, and transmitted to clients via ProtoBuf over a named network channel. All config classes use `[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]`. There is one config file for the whole mod, not one per feature. Features are switched by a bool: either `Enabled` on a small class (`RpTtsPatches.Enabled`) or a named field on a shared one (`VanillaFixes.AsyncInteractionHelp`). Harmony patches for a configurable feature check it at the start of their prefix.
+
+JSON patches cannot read `Configuration`. `TethysServerPatchesServer.LoadConfiguration()` copies the flags they need into the world config as `TethysServerPatches_<Name>`.
 
 ### Harmony Patches (`Patches/`)
 
@@ -53,9 +76,34 @@ class TargetClass
 
 Patches are applied only when the target mod is enabled. Method resolution uses reflection to handle version variations.
 
-### Asset Patches (`assets/tethysserverpatches/patches/`)
+**Resolving targets**
+- Look methods up at runtime with `AccessTools.Method(...)`, including the parameter types when there are overloads. For types in third-party mods, use `AccessTools.TypeByName(...)`.
+- Always handle a missing type or method: log an error naming the category, then `yield break` (or return `null` from `TargetMethod()`).
 
-JSON patches are organized by target mod under `patches/external/<modname>/` or `patches/<vanilla-domain>/`. These use the standard Vintage Story JSON patch format (`op`, `path`, `value`). Translations go in `lang/en.json`.
+**Categories and gating**
+- Apply a category with `TryPatchCategory("<category>")` in `StartPre()`, and add the matching `TryUnpatchCategory` call in `Dispose()`. It catches and logs failures, so one broken patch doesn't stop the others.
+- Gating can depend on conflicts as well as dependencies. `rightclickpickup` is skipped if `vsrightclickpickup`, `clicktopick` or `precisepickedup` is installed; `betterhoedesirepathscompat` needs both `betterhoe` and `desirepaths`.
+- Category names don't always match file names, so search for the category string to find a patch.
+
+### Expensive work off the game thread
+
+`Patches/InteractionHelpFix.cs` (with `State/InteractionHelpFixState.cs`) is the reference for this pattern:
+
+- Never block the game thread on long work. Read everything the task needs into locals before calling `Task.Run()`, so the task doesn't read live game state that may have changed.
+- Return a quick partial or empty result, cache the real one when the task finishes, and queue any UI update back to the game thread (`PendingCompose`).
+- Cache per type in a `ConcurrentDictionary`, with one `SemaphoreSlim(1, 1)` per key. This prevents duplicate tasks while different types still resolve in parallel.
+- If a prefix temporarily changes game objects, pass the originals through `__state` and restore them in a Harmony `Finalizer`, which runs even if the original method throws.
+- `FrameProfilerUtil` is not thread-safe; the patch makes `Enter` do nothing off the game thread.
+- .NET 10 can inline tiny wrapper methods, so a patch on one may never run. Patch the inner method instead, and confirm by profiling that the patch is hit.
+
+### Asset Patches (`assets/tethysserverpatches/`)
+
+- `patches/` — standard Vintage Story JSON patches (`op`, `path`, `value`) for game and mod assets. The folder is flat; name files `<modid>-<what-it-does>.json`.
+- `jsonpatches/` — patches that change *other mods' patch files* before those are applied, for example to disable or redirect a broken one. They address entries by index (`/8/file`), so recheck them when the target mod updates.
+- `recipes/<type>/` — new recipes (`grid`, `smithing`, `knapping`, `clayforming`).
+- `lang/en.json` — translations.
+
+Overrides for another domain's shapes, textures or config go in that domain's folder, such as `assets/game/` or `assets/toolsmith/`.
 
 ## Running a local headless test server
 
@@ -103,7 +151,7 @@ ilspycmd "$VINTAGE_STORY/Vintagestory.dll" -p -o /tmp/vs-decompiled -r "$VINTAGE
 ilspycmd "$VINTAGE_STORY/VintagestoryAPI.dll" -t Vintagestory.API.Common.EntityAgent -il -r "$VINTAGE_STORY"
 ```
 
-**List all types in an assembly:**
+**List all classes in an assembly:**
 ```bash
 ilspycmd "$VINTAGE_STORY/VintagestoryAPI.dll" -l class
 ```
@@ -124,9 +172,9 @@ Built-in mod DLLs live in `$VINTAGE_STORY/Mods/`; third-party mods in `~/AppData
 ## Adding a New Feature
 
 1. **Config flag** — add a field to `Configuration.cs` (ProtoBuf serializes it automatically).
-2. **Mod detection** — use `api.ModLoader.IsModEnabled("modid")` in `StartPre()` to gate Harmony category activation.
-3. **Harmony patch** — create a new file in `Patches/` following the `[HarmonyPatchCategory]` pattern; check `Configuration.Feature.Enabled` in the prefix.
-4. **Asset patches** — add JSON files under `patches/external/<modname>/` if recipe or block data needs changing.
+2. **Mod detection** — use `api.ModLoader.IsModEnabled("modid")` in `StartPre()` to gate Harmony category activation, and unpatch the category in `Dispose()`.
+3. **Harmony patch** — create a new file in `Patches/` following the `[HarmonyPatchCategory]` pattern; check the feature's config flag in the prefix.
+4. **Asset patches** — add `patches/<modid>-<what-it-does>.json` if recipe or block data needs changing. If it is configurable, also set its world config flag in `LoadConfiguration()`.
 5. **Translations** — add entries to `lang/en.json` for any new user-visible strings.
 
 ## Git
