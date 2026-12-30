@@ -114,6 +114,12 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryPatchCategory("emberlandssleepers");
         }
 
+        if (api.ModLoader.IsModEnabled("improvedmetallurgy"))
+        {
+            Logger.Notification("Patching category improvedmetallurgystainlesssteel");
+            TryPatchCategory("improvedmetallurgystainlesssteel");
+        }
+
         if (api.Side == EnumAppSide.Server && api.ModLoader.IsModEnabled("chandeliercraft")
             && Configuration.ChandelierCraftPatches.MigrateToV3)
         {
@@ -212,6 +218,7 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryUnpatchCategory("dead-playermodellib");
             TryUnpatchCategory("emberlandssleepers");
             TryUnpatchCategory("chandeliercraftmigration");
+            TryUnpatchCategory("improvedmetallurgystainlesssteel");
         }
         NetworkChannel = null;
         HarmonyInstance = null;

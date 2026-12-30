@@ -1,6 +1,8 @@
 v2.0.10
 - HA Core x Purposeful Storage
   - Fix great sword, longsword and doublebit axe placement on weapon racks with Purposeful Storage 2.3.0+ (transformation file renamed)
+- Improved Metallurgy
+  - Disable stainless steel while keeping cast iron (ImprovedMetallurgyPatches/DisableStainlessSteel, default true); Improved Metallurgy only has one switch for both
 - ChandelierCraft
   - Add migration from ChandelierCraft 2.x to 3.x (ChandelierCraftPatches/MigrateToV3, default true): placed and stored chandeliers, candle cups, sconces and torch brackets keep their metal, candle count and orientation
   - Rusty chandeliers become vanilla chandeliers; dyed, scented, wax and coloured-flame candles in holders become plain candles

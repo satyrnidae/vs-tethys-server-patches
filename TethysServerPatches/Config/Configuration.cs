@@ -19,6 +19,13 @@ public class Configuration
     public CureFirewoodTweaks CureFirewoodPatches = new();
     public EmberlandsSleepersPatchOptions EmberlandsSleepersPatches = new();
     public ChandelierCraftPatchOptions ChandelierCraftPatches = new();
+    public ImprovedMetallurgyPatchOptions ImprovedMetallurgyPatches = new();
+}
+
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
+public class ImprovedMetallurgyPatchOptions
+{
+    public bool DisableStainlessSteel = true;
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
