@@ -1,0 +1,502 @@
+[
+  // Snowshoes - FORKED 2.3.1 only enables its aluminum snowshoes with Aluminum from Bauxite. These do
+  // the same for Improved Metallurgy, which makes the same game:ingot-aluminum. The fork's own patches
+  // stay inactive without bauxitealuminum, so nothing is applied twice.
+  {
+    // Snowshoe frame item and smithing recipe
+    "side": "Server",
+    "file": "snowshoes:itemtypes/shoeframe",
+    "op": "Replace",
+    "path": "/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:itemtypes/shoeframe",
+    "op": "Add",
+    "path": "/variantgroups/0/states/-",
+    "value": "aluminum",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    // Improved Metallurgy keeps its aluminum ingot texture in its own domain
+    "side": "Server",
+    "file": "snowshoes:itemtypes/shoeframe",
+    "op": "Add",
+    "path": "/texturesByType",
+    "value": {
+      "*-aluminum": {
+        "metal": {
+          "base": "improved_metallurgy:block/metal/ingot/aluminum"
+        }
+      }
+    },
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/smithing/shoeframe",
+    "op": "Replace",
+    "path": "/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/smithing/shoeframe",
+    "op": "Add",
+    "path": "/ingredient/allowedVariants/-",
+    "value": "aluminum",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    // Aluminum snowshoes
+    "side": "Server",
+    "file": "snowshoes:itemtypes/snowshoes",
+    "op": "Add",
+    "path": "/variantgroups/0/states/-",
+    "value": "metal",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:itemtypes/snowshoes",
+    "op": "Add",
+    "path": "/variantgroups/-",
+    "value": {
+      "code": "metal",
+      "combine": "SelectiveMultiply",
+      "onVariant": "grade",
+      "states": [
+        "aluminum",
+        "aluminumsturdy"
+      ]
+    },
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:itemtypes/snowshoes",
+    "op": "AddEach",
+    "path": "/skipVariants/-",
+    "value": [
+      "snowshoes-metal-aluminum-*-waxed",
+      "snowshoes-metal-aluminumsturdy-*-waxed",
+      "snowshoes-metal-aluminum-*-treated",
+      "snowshoes-metal-aluminumsturdy-*-treated"
+    ],
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:itemtypes/snowshoes",
+    "op": "AddMerge",
+    "path": "/shapeByType",
+    "value": {
+      "@snowshoes-metal-(aluminum|aluminumsturdy)-.*": {
+        "base": "snowshoes:item/snowshoes/metal/aluminum/{style}"
+      }
+    },
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    // The first matching type wins, so the catch-all has to come after the new entries
+    "side": "Server",
+    "file": "snowshoes:itemtypes/snowshoes",
+    "op": "Remove",
+    "path": "/texturesByType/*",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    // The worn shapes call the metal either "aluminum" or "snowshoeframe"
+    "side": "Server",
+    "file": "snowshoes:itemtypes/snowshoes",
+    "op": "AddMerge",
+    "path": "/texturesByType",
+    "value": {
+      "snowshoes-metal-aluminum-*": {
+        "seraph": {
+          "base": "game:block/transparent"
+        },
+        "leather": {
+          "base": "snowshoes:item/snowshoes/lattices/leather-plain"
+        },
+        "shoe": {
+          "base": "snowshoes:item/snowshoes/shoe/plain"
+        },
+        "aluminum": {
+          "base": "improved_metallurgy:block/metal/ingot/aluminum"
+        },
+        "snowshoeframe": {
+          "base": "improved_metallurgy:block/metal/ingot/aluminum"
+        }
+      },
+      "snowshoes-metal-aluminumsturdy-*": {
+        "seraph": {
+          "base": "game:block/transparent"
+        },
+        "leather": {
+          "base": "snowshoes:item/snowshoes/lattices/leather-sturdy"
+        },
+        "shoe": {
+          "base": "snowshoes:item/snowshoes/shoe/sturdy"
+        },
+        "aluminum": {
+          "base": "improved_metallurgy:block/metal/ingot/aluminum"
+        },
+        "snowshoeframe": {
+          "base": "improved_metallurgy:block/metal/ingot/aluminum"
+        }
+      },
+      "*": {
+        "seraph": {
+          "base": "game:block/transparent"
+        }
+      }
+    },
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:itemtypes/snowshoes",
+    "op": "AddMerge",
+    "path": "/durabilitybytype",
+    "value": {
+      "snowshoes-metal-aluminum-*": 950,
+      "snowshoes-metal-aluminumsturdy-*": 1100
+    },
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    // Crafting and repair recipes without boots
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/snowshoes-plain",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/snowshoes-plain",
+    "op": "Replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/snowshoes-plain",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/snowshoes-plain",
+    "op": "Add",
+    "path": "/0/ingredients/F/skipVariants/-",
+    "value": "aluminumsturdy",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/snowshoes-plain",
+    "op": "Replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
+    // Recipes with boots. The fork's own patches never enable these: they name files that no longer exist
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/withboots/fur",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/fur",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/fur",
+    "op": "Add",
+    "path": "/0/ingredients/F/skipVariants/-",
+    "value": "aluminumsturdy",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/fur",
+    "op": "Replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    // Repairing with sturdy leather would give the plain leather version
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/fur",
+    "op": "Replace",
+    "path": "/1/output/code",
+    "value": "snowshoes-metal-{metal}sturdy-fur-untreated",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/withboots/nadiyanblue",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/nadiyanblue",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/nadiyanblue",
+    "op": "Add",
+    "path": "/0/ingredients/F/skipVariants/-",
+    "value": "aluminumsturdy",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/nadiyanblue",
+    "op": "Replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/nadiyanblue",
+    "op": "Replace",
+    "path": "/1/output/code",
+    "value": "snowshoes-metal-{metal}sturdy-nadiyanblue-untreated",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/withboots/nadiyanbrown",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/nadiyanbrown",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/nadiyanbrown",
+    "op": "Add",
+    "path": "/0/ingredients/F/skipVariants/-",
+    "value": "aluminumsturdy",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/nadiyanbrown",
+    "op": "Replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/nadiyanbrown",
+    "op": "Replace",
+    "path": "/1/output/code",
+    "value": "snowshoes-metal-{metal}sturdy-nadiyanbrown-untreated",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/withboots/reindeer",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/reindeer",
+    "op": "Replace",
+    "path": "/0/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/reindeer",
+    "op": "Add",
+    "path": "/0/ingredients/F/skipVariants/-",
+    "value": "aluminumsturdy",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/reindeer",
+    "op": "Replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "snowshoes:recipes/grid/metal/repair/withboots/reindeer",
+    "op": "Replace",
+    "path": "/1/output/code",
+    "value": "snowshoes-metal-{metal}sturdy-reindeer-untreated",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" }
+    ]
+  }
+]
