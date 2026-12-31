@@ -127,6 +127,13 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryPatchCategory("chandeliercraftmigration");
         }
 
+        // The snow swapping it replaces only runs on the client.
+        if (api.Side == EnumAppSide.Client && api.ModLoader.IsModEnabled("snowshoesforked"))
+        {
+            Logger.Notification("Patching category snowshoeswalklag");
+            TryPatchCategory("snowshoeswalklag");
+        }
+
         var rightClickPickupConflict = api.ModLoader.IsModEnabled("vsrightclickpickup")
             || api.ModLoader.IsModEnabled("clicktopick") || api.ModLoader.IsModEnabled("precisepickedup");
         if (!rightClickPickupConflict)
@@ -219,6 +226,7 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryUnpatchCategory("emberlandssleepers");
             TryUnpatchCategory("chandeliercraftmigration");
             TryUnpatchCategory("improvedmetallurgystainlesssteel");
+            TryUnpatchCategory("snowshoeswalklag");
         }
         NetworkChannel = null;
         HarmonyInstance = null;
