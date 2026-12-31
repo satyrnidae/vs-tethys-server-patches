@@ -34,7 +34,10 @@ class ItemBetterHoe_CanTransformIntoStonePath_DesirePathsCompat
                 "[betterhoedesirepathscompat] Could not find BetterHoe.Items.ItemBetterHoe — compat not applied");
             return null;
         }
-        var method = AccessTools.Method(type, "CanTransformIntoStonePath", [typeof(Block)]);
+        // Better Hoe 2.0.6 passes its config as a second parameter; older versions only take the block.
+        var configType = AccessTools.TypeByName("BetterHoe.Config.BetterHoeConfig");
+        var method = (configType == null ? null : AccessTools.Method(type, "CanTransformIntoStonePath", [typeof(Block), configType]))
+            ?? AccessTools.Method(type, "CanTransformIntoStonePath", [typeof(Block)]);
         if (method == null)
             TethysServerPatchesCore.Logger.Error(
                 "[betterhoedesirepathscompat] Could not find ItemBetterHoe.CanTransformIntoStonePath — stone path compat not applied");
