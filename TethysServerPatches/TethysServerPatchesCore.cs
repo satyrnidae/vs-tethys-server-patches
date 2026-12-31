@@ -127,6 +127,12 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryPatchCategory("chandeliercraftmigration");
         }
 
+        if (api.ModLoader.IsModEnabled("purposefulstorage"))
+        {
+            Logger.Notification("Patching category purposefulstoragecompatfiles");
+            TryPatchCategory("purposefulstoragecompatfiles");
+        }
+
         // The snow swapping it replaces only runs on the client.
         if (api.Side == EnumAppSide.Client && api.ModLoader.IsModEnabled("snowshoesforked"))
         {
@@ -227,6 +233,7 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryUnpatchCategory("chandeliercraftmigration");
             TryUnpatchCategory("improvedmetallurgystainlesssteel");
             TryUnpatchCategory("snowshoeswalklag");
+            TryUnpatchCategory("purposefulstoragecompatfiles");
         }
         NetworkChannel = null;
         HarmonyInstance = null;

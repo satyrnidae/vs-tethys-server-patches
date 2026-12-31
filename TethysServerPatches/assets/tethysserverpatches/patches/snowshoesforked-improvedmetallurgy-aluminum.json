@@ -71,6 +71,19 @@
     ]
   },
   {
+    // Smithing recipes need a unique, unchanging code from 1.23
+    "side": "Server",
+    "file": "snowshoes:recipes/smithing/shoeframe",
+    "op": "Add",
+    "path": "/code",
+    "value": "snowshoes-shoeframe-aluminum",
+    "dependsOn": [
+      { "modid": "snowshoesforked" },
+      { "modid": "improvedmetallurgy" },
+      { "modid": "bauxitealuminum", "invert": true }
+    ]
+  },
+  {
     // Aluminum snowshoes
     "side": "Server",
     "file": "snowshoes:itemtypes/snowshoes",
