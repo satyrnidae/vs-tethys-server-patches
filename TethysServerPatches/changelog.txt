@@ -1,3 +1,7 @@
+v2.0.13
+- Scarecrow
+  - Fix scarecrows, little scarecrows and straw dummies placed before Scarecrow 1.10 being deleted when their chunk loads
+
 v2.0.12
 - Purposeful Storage
   - Fix a loading error when another mod adds item placements for it, as Snowshoes - FORKED does, which left resource bins with generic item arrangements

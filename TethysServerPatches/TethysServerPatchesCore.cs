@@ -7,6 +7,7 @@ using TethysServerPatches.Config;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using TethysServerPatches.Utils;
 
 namespace TethysServerPatches;
 public abstract class TethysServerPatchesCore : ModSystem
@@ -209,6 +210,8 @@ public abstract class TethysServerPatchesCore : ModSystem
                 throw new Exception($"Failed to register channel {ModId} on side {api.Side}");
 
         NetworkChannel.RegisterMessageType(typeof(Configuration));
+
+        if (api.ModLoader.IsModEnabled("scarecrow")) ScarecrowLegacyEntitiesUtil.Register(api);
     }
 
     public override void Dispose()
