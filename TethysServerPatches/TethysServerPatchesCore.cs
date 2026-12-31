@@ -156,6 +156,9 @@ public abstract class TethysServerPatchesCore : ModSystem
         Logger.Notification("Patching category cookingrecipereentrancyfix");
         TryPatchCategory("cookingrecipereentrancyfix");
 
+        Logger.Notification("Patching category craftinggridsearchlag");
+        TryPatchCategory("craftinggridsearchlag");
+
         Logger.Notification("Patching category quenchannealing");
         TryPatchCategory("quenchannealing");
 
@@ -237,6 +240,8 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryUnpatchCategory("improvedmetallurgystainlesssteel");
             TryUnpatchCategory("snowshoeswalklag");
             TryUnpatchCategory("purposefulstoragecompatfiles");
+            TryUnpatchCategory("craftinggridsearchlag");
+            Patches.InventoryCraftingGrid_FindMatchingRecipe_SearchLag.Clear();
         }
         NetworkChannel = null;
         HarmonyInstance = null;

@@ -1,6 +1,8 @@
 v2.0.13
 - Scarecrow
   - Fix scarecrows, little scarecrows and straw dummies placed before Scarecrow 1.10 being deleted when their chunk loads
+- Vanilla
+  - Fix server and client lag spikes when changing the crafting grid with many recipes installed
 
 v2.0.12
 - Purposeful Storage
