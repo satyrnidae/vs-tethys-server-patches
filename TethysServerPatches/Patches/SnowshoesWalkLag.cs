@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using Vintagestory.API.Client;
@@ -18,7 +17,12 @@ namespace TethysServerPatches.Patches;
 //    marks the chunk dirty even when the block doesn't change, so the chunk is redrawn constantly;
 //  - every SetBlock also queues a callback that re-queues itself while the player is nearby.
 //
-// This replaces it with one listener that only touches a block when it enters or leaves range.
+// The copies only matter for their walk speed and collision boxes, and the game reads both from the
+// block type. So instead of swapping blocks, this gives the real snow those values while the local
+// player wears snowshoes. No block changes, so nothing is redrawn.
+//
+// Block types are shared by everything on one side, so this must only ever touch the client's.
+// Each client simulates just its own player, so other players aren't affected.
 [HarmonyPatch]
 [HarmonyPatchCategory("snowshoeswalklag")]
 class SnowshoesModSystem_HandleSnowWalking_Lag
@@ -31,12 +35,11 @@ class SnowshoesModSystem_HandleSnowWalking_Lag
     private static System.Func<IPlayer, Tuple<bool, ItemStack>> _areSnowshoesEquipped;
     private static MethodInfo _placePlayerOnTop;
     private static FieldInfo _config;
-    private static FieldInfo _checkRadius;
     private static FieldInfo _checkFrequency;
 
     private static ICoreClientAPI _capi;
-    private static long _listenerId;
-    private static readonly HashSet<BlockPos> _swapped = [];
+    private static bool _walkable;
+    private static readonly List<(Block Block, float WalkSpeed, Cuboidf[] CollisionBoxes)> _originals = [];
 
     static IEnumerable<MethodBase> TargetMethods()
     {
@@ -73,11 +76,10 @@ class SnowshoesModSystem_HandleSnowWalking_Lag
             ?.CreateDelegate<System.Func<IPlayer, Tuple<bool, ItemStack>>>();
         _placePlayerOnTop = AccessTools.Method(system, "PlacePlayerOnTop", [typeof(IPlayer), typeof(Block)]);
         _config = AccessTools.Field(system, "config");
-        _checkRadius = _config == null ? null : AccessTools.Field(_config.FieldType, "checkRadius");
         _checkFrequency = _config == null ? null : AccessTools.Field(_config.FieldType, "radiusCheckFrequency");
 
         if (_isSnowloggable == null || _getLayer == null || _getBlockId == null || _areSnowshoesEquipped == null
-            || _placePlayerOnTop == null || _checkRadius == null || _checkFrequency == null) return null;
+            || _placePlayerOnTop == null || _checkFrequency == null) return null;
 
         return AccessTools.Method(system, "HandleSnowWalking",
             [typeof(ICoreClientAPI), typeof(IPlayer), typeof(AnimationMetaData).MakeByRefType(), typeof(EnumHandling).MakeByRefType()]);
@@ -88,73 +90,69 @@ class SnowshoesModSystem_HandleSnowWalking_Lag
         __result = false;
         if (!meta.Code.Contains("walk") && !meta.Code.Contains("sprint") && !meta.Code.Contains("sneak")) return false;
 
-        // A new api means a new session; its predecessor's listener and blocks are gone.
-        if (!ReferenceEquals(_capi, api))
+        // One listener per session. A new api means the player has joined again.
+        if (ReferenceEquals(_capi, api)) return false;
+        Restore();
+        _capi = api;
+        api.Event.LeaveWorld += () =>
         {
-            _capi = api;
-            _listenerId = 0;
-            _swapped.Clear();
-        }
-        if (_listenerId != 0) return false;
+            Restore();
+            _capi = null;
+        };
 
         var config = _config.GetValue(__instance);
-        var radius = (int)_checkRadius.GetValue(config);
         var frequency = (int)_checkFrequency.GetValue(config);
         var placeOnTop = _placePlayerOnTop.CreateDelegate<Action<IPlayer, Block>>(__instance);
-        _listenerId = api.Event.RegisterGameTickListener(_ => OnTick(api, pl, radius, placeOnTop), frequency);
+        api.Event.RegisterGameTickListener(_ => OnTick(api, pl, placeOnTop), frequency);
         return false;
     }
 
-    private static void OnTick(ICoreClientAPI api, IPlayer pl, int radius, Action<IPlayer, Block> placeOnTop)
+    private static void OnTick(ICoreClientAPI api, IPlayer pl, Action<IPlayer, Block> placeOnTop)
     {
-        var controls = pl.Entity.Controls;
-        var moving = controls.Forward || controls.Backward || controls.Left || controls.Right;
-        if (!moving && _swapped.Count == 0)
+        if (pl.Entity == null) return;
+        if (!_areSnowshoesEquipped(pl).Item1)
         {
-            api.Event.UnregisterGameTickListener(_listenerId);
-            _listenerId = 0;
+            Restore();
             return;
         }
 
-        var accessor = api.World.BlockAccessor;
-        var equipped = _areSnowshoesEquipped(pl).Item1;
-        var center = pl.Entity.Pos.AsBlockPos;
+        var justEquipped = !_walkable;
+        if (justEquipped) MakeSnowWalkable(api);
 
-        if (equipped && moving)
+        // Lift the player out of snow that is now taller than where they stand.
+        var controls = pl.Entity.Controls;
+        if (!justEquipped && !controls.Forward && !controls.Backward && !controls.Left && !controls.Right) return;
+        var block = api.World.BlockAccessor.GetBlock(pl.Entity.Pos.AsBlockPos);
+        if (_isSnowloggable(block) && _getLayer(block) != -1) placeOnTop(pl, block);
+    }
+
+    private static void MakeSnowWalkable(ICoreClientAPI api)
+    {
+        _walkable = true;
+        foreach (var block in api.World.Blocks)
         {
-            for (var x = -radius; x <= radius; x++)
-            {
-                for (var z = -radius; z <= radius; z++)
-                {
-                    var pos = center.AddCopy(x, 0, z);
-                    var block = accessor.GetBlock(pos);
-                    if (!_isSnowloggable(block)) continue;
-                    var layer = _getLayer(block);
-                    if (layer == -1) continue;
-                    if (x == 0 && z == 0) placeOnTop(pl, block);
-
-                    var walkableId = _getBlockId(block, layer, SnowshoesDomain);
-                    if (walkableId <= 0) continue;
-                    if (walkableId != block.Id) accessor.SetBlock(walkableId, pos);
-                    _swapped.Add(pos);
-                }
-            }
-        }
-
-        // Put the real snow back once it is out of range or the snowshoes come off.
-        foreach (var pos in _swapped.Where(pos => !equipped || !InRange(pos, center, radius)).ToList())
-        {
-            _swapped.Remove(pos);
-            var block = accessor.GetBlock(pos);
-            if (block.Code?.Domain != SnowshoesDomain || !_isSnowloggable(block)) continue;
+            if (block?.Code?.Domain != "game" || !_isSnowloggable(block)) continue;
             var layer = _getLayer(block);
             if (layer == -1) continue;
-            var originalId = _getBlockId(block, layer, "game");
-            if (originalId > 0) accessor.SetBlock(originalId, pos);
+            var walkableId = _getBlockId(block, layer, SnowshoesDomain);
+            if (walkableId <= 0) continue;
+
+            // Look the copy up through the client: the mod's own api may be the server's in singleplayer.
+            var walkable = api.World.GetBlock(walkableId);
+            _originals.Add((block, block.WalkSpeedMultiplier, block.CollisionBoxes));
+            block.WalkSpeedMultiplier = walkable.WalkSpeedMultiplier;
+            block.CollisionBoxes = walkable.CollisionBoxes;
         }
     }
 
-    private static bool InRange(BlockPos pos, BlockPos center, int radius)
-        => pos.dimension == center.dimension && Math.Abs(pos.X - center.X) <= radius
-            && Math.Abs(pos.Z - center.Z) <= radius && Math.Abs(pos.Y - center.Y) <= 1;
+    private static void Restore()
+    {
+        foreach (var (block, walkSpeed, collisionBoxes) in _originals)
+        {
+            block.WalkSpeedMultiplier = walkSpeed;
+            block.CollisionBoxes = collisionBoxes;
+        }
+        _originals.Clear();
+        _walkable = false;
+    }
 }
