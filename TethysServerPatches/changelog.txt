@@ -1,3 +1,9 @@
+v2.0.12
+- Purposeful Storage
+  - Fix a loading error when another mod adds item placements for it, as Snowshoes - FORKED does, which left resource bins with generic item arrangements
+- Snowshoes - FORKED
+  - Give the aluminum snowshoe frame smithing recipe a code, which game version 1.23 will require
+
 v2.0.11
 - Better Hoe
   - Fix Desire Paths compat failing to load with Better Hoe 2.0.6 (CanTransformIntoStonePath gained a parameter)
@@ -8,8 +14,6 @@ v2.0.11
   - Enable aluminum snowshoes with Improved Metallurgy instead of requiring Aluminum from Bauxite
   - Fix the metal snowshoe recipes with boots, which the fork left disabled
   - Fix repairing booted metal snowshoes with sturdy leather turning them into the plain leather version
-- Purposeful Storage
-  - Fix a loading error when another mod adds item placements for it, as Snowshoes - FORKED does, which left resource bins with generic item arrangements
 
 v2.0.10
 - HA Core x Purposeful Storage
