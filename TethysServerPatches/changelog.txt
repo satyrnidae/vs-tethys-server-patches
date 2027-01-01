@@ -3,6 +3,8 @@ v2.0.13
   - Fix iron, meteoric iron, tin bronze, bismuth bronze, silver and gold hackles not working in recipes because they had no durability
 - Better Hoe
   - Restore the vanilla stone path, slab and stairs recipes, which Better Hoe changed to need a hoe (BetterHoePatches/VanillaStonePathRecipes, default true)
+- Drying Speed Overhaul
+  - Fix falling blocks being deleted while loading when they replace a block such as Leaf Litter's fruit litter
 - Scarecrow
   - Fix scarecrows, little scarecrows and straw dummies placed before Scarecrow 1.10 being deleted when their chunk loads
 - Vanilla

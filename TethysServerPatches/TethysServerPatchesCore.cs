@@ -134,6 +134,12 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryPatchCategory("purposefulstoragecompatfiles");
         }
 
+        if (api.ModLoader.IsModEnabled("dryingspeedoverhaul"))
+        {
+            Logger.Notification("Patching category dryingspeedoverhaulnullfix");
+            TryPatchCategory("dryingspeedoverhaulnullfix");
+        }
+
         // The snow swapping it replaces only runs on the client.
         if (api.Side == EnumAppSide.Client && api.ModLoader.IsModEnabled("snowshoesforked"))
         {
@@ -240,6 +246,7 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryUnpatchCategory("improvedmetallurgystainlesssteel");
             TryUnpatchCategory("snowshoeswalklag");
             TryUnpatchCategory("purposefulstoragecompatfiles");
+            TryUnpatchCategory("dryingspeedoverhaulnullfix");
             TryUnpatchCategory("craftinggridsearchlag");
             Patches.InventoryCraftingGrid_FindMatchingRecipe_SearchLag.Clear();
         }
