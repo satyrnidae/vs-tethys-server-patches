@@ -118,6 +118,7 @@ namespace TethysServerPatches
             api.World.Config.SetBool("TethysServerPatches_ForestPreserve_ReduceWoodOutputs", configInstance.ForestPreservePatches.ReduceWoodOutputs);
             api.World.Config.SetBool("TethysServerPatches_LongTermFood_DisableSoybeanMilkPressing", configInstance.LongTermFoodPatches.DisableSoybeanMilkPressing);
             api.World.Config.SetBool("TethysServerPatches_CureFirewood_CharcoalPitFullEfficiency", configInstance.CureFirewoodPatches.CharcoalPitFullEfficiency);
+            api.World.Config.SetBool("TethysServerPatches_BetterHoe_VanillaStonePathRecipes", configInstance.BetterHoePatches.VanillaStonePathRecipes);
 
             // VS Roofing added its own chiseltools:itemtypes/truechisel behavior patch in 1.7.1,
             // making our own truechisel-* addmerge redundant (and duplicated) from that version on.

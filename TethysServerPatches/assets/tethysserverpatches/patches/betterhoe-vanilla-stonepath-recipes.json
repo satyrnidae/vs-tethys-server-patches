@@ -1,0 +1,233 @@
+[
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/stonepath.json",
+    "op": "replace",
+    "path": "/ingredientPattern",
+    "value": "L\tS",
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/stonepath.json",
+    "op": "replace",
+    "path": "/ingredients",
+    "value": {
+      "L": {
+        "type": "item",
+        "code": "stone-*",
+        "name": "rock",
+        "quantity": 4
+      },
+      "S": {
+        "type": "block",
+        "code": "soil-*"
+      }
+    },
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/stonepath.json",
+    "op": "replace",
+    "path": "/width",
+    "value": 1,
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/stonepath.json",
+    "op": "replace",
+    "path": "/height",
+    "value": 2,
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/slabs/stonepathslab.json",
+    "op": "replace",
+    "path": "/ingredientPattern",
+    "value": "LSL",
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/slabs/stonepathslab.json",
+    "op": "replace",
+    "path": "/ingredients",
+    "value": {
+      "S": {
+        "type": "block",
+        "code": "soil-*"
+      },
+      "L": {
+        "type": "item",
+        "code": "stone-*",
+        "name": "rock",
+        "quantity": 1
+      }
+    },
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/slabs/stonepathslab.json",
+    "op": "replace",
+    "path": "/width",
+    "value": 3,
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/slabs/stonepathslab.json",
+    "op": "replace",
+    "path": "/height",
+    "value": 1,
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/stairs/stonepathstairs.json",
+    "op": "replace",
+    "path": "/ingredientPattern",
+    "value": "LM,S_",
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/stairs/stonepathstairs.json",
+    "op": "replace",
+    "path": "/ingredients",
+    "value": {
+      "L": {
+        "type": "item",
+        "code": "stone-*",
+        "name": "rock",
+        "quantity": 3
+      },
+      "M": {
+        "type": "item",
+        "code": "stone-*",
+        "name": "rock",
+        "quantity": 1
+      },
+      "S": {
+        "type": "block",
+        "code": "soil-*"
+      }
+    },
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/stairs/stonepathstairs.json",
+    "op": "replace",
+    "path": "/width",
+    "value": 2,
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  },
+  {
+    "side": "Server",
+    "file": "game:recipes/grid/stairs/stonepathstairs.json",
+    "op": "replace",
+    "path": "/height",
+    "value": 2,
+    "condition": {
+      "when": "TethysServerPatches_BetterHoe_VanillaStonePathRecipes",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "betterhoe"
+      }
+    ]
+  }
+]

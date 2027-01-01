@@ -20,6 +20,13 @@ public class Configuration
     public EmberlandsSleepersPatchOptions EmberlandsSleepersPatches = new();
     public ChandelierCraftPatchOptions ChandelierCraftPatches = new();
     public ImprovedMetallurgyPatchOptions ImprovedMetallurgyPatches = new();
+    public BetterHoePatchOptions BetterHoePatches = new();
+}
+
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
+public class BetterHoePatchOptions
+{
+    public bool VanillaStonePathRecipes = true;
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
