@@ -52,7 +52,7 @@ ModSystem (Vintage Story base)
 
 `TethysServerPatchesCore.StartPre()` is the initialization entry point. It creates the Harmony instance, loads `Configuration`, and activates the appropriate Harmony patch categories based on which mods are detected (`api.ModLoader.IsModEnabled(modid)`). `ExecuteOrder` is 1.0 so this mod loads early.
 
-Client-only categories (`interactionhelpfix`, `grindingwheelnullfix`, `mipmapregenboundsfix`) are applied in `TethysServerPatchesClient.cs` instead.
+Client-only categories (`interactionhelpfix` and `grindingwheelnullfix`) are applied in `TethysServerPatchesClient.cs` instead. The client also removes pending mipmap tasks in `Dispose()` (`Utils/MipMapRegenTeardownUtil.cs`). Do not change this to a Harmony patch: other mods can remove all patches before the tasks run.
 
 ### Configuration (`Config/Configuration.cs`)
 
