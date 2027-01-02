@@ -51,6 +51,8 @@ public class VanillaTweaks
     public bool Annealing = true;
     public bool RandomElkGender = true;
     public PatchFlag RockWormSpawn = new();
+    // Applies to hoes from every mod. 1 = unchanged.
+    public float HoeDurabilityMultiplier = 2f;
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]

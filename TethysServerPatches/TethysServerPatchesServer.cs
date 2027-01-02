@@ -48,6 +48,16 @@ namespace TethysServerPatches
             }
         }
 
+        // After every mod's items are loaded and before they are sent to clients
+        public override void AssetsFinalize(ICoreAPI api)
+        {
+            base.AssetsFinalize(api);
+
+            var multiplier = Configuration.VanillaTweaks.HoeDurabilityMultiplier;
+            var hoes = HoeDurabilityUtil.Apply(api.World.Items, multiplier);
+            if (hoes > 0) Logger.Notification($"Multiplied the durability of {hoes} hoes by {multiplier}");
+        }
+
         private void Event_ChunkColumnLoaded(Vec2i chunkCoord, IWorldChunk[] chunks)
         {
             var converted = ChandelierCraftMigrationUtil.ConvertColumn(ServerApi, chunkCoord, chunks, Logger);

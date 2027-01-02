@@ -9,6 +9,7 @@ v2.0.13
   - Fix scarecrows, little scarecrows and straw dummies placed before Scarecrow 1.10 being deleted when their chunk loads
 - Vanilla
   - Fix server and client lag spikes when changing the crafting grid with many recipes installed
+  - Double the durability of all hoes, including those from other mods (VanillaTweaks/HoeDurabilityMultiplier, default 2). With Toolsmith, hoes assembled before this keep their old handle, binding and sharpness limits
 
 v2.0.12
 - Purposeful Storage
