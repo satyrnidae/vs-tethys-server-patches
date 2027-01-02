@@ -10,6 +10,7 @@ v2.0.13
 - Scarecrow
   - Fix scarecrows, little scarecrows and straw dummies placed before Scarecrow 1.10 being deleted when their chunk loads
 - Vanilla
+  - Fix the TextureAtlasManager.RegenMipMaps client crash again: the v2.0.9 fix stopped working if another mod removed all Harmony patches at disconnect. Pending mipmap tasks are now removed when the session closes
   - Fix server and client lag spikes when changing the crafting grid with many recipes installed
   - Double the durability of all hoes, including those from other mods (VanillaTweaks/HoeDurabilityMultiplier, default 2). With Toolsmith, hoes assembled before this keep their old handle, binding and sharpness limits
 
