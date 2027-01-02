@@ -1,3 +1,7 @@
+v2.0.13
+- Vanilla
+  - Fix the TextureAtlasManager.RegenMipMaps client crash again: the v2.0.9 fix stopped working if another mod removed all Harmony patches at disconnect. Pending mipmap tasks are now removed when the session closes
+
 v2.0.12
 - Purposeful Storage
   - Fix a loading error when another mod adds item placements for it, as Snowshoes - FORKED does, which left resource bins with generic item arrangements
