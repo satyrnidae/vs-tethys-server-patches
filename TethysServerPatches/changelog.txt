@@ -1,6 +1,8 @@
 v2.0.13
 - Aldi's Classes
   - Fix iron, meteoric iron, tin bronze, bismuth bronze, silver and gold hackles not working in recipes because they had no durability
+- Aldi's Classes x Alatyr's Torchholders
+  - Fix the Smith copper torch holder recipe clashing with the vanilla copper roofing tip: for copper, the plate now goes above the hammer
 - Better Hoe
   - Restore the vanilla stone path, slab and stairs recipes, which Better Hoe changed to need a hoe (BetterHoePatches/VanillaStonePathRecipes, default true)
 - Drying Speed Overhaul
