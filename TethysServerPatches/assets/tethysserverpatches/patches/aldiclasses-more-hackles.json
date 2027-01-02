@@ -17,6 +17,29 @@
   },
   {
     "side": "Server",
+    "file": "aldiclasses:blocktypes/metal/hackle",
+    "op": "AddMerge",
+    "path": "/durabilitybytype",
+    "value": {
+      "*-gold": 75,
+      "*-silver": 90,
+      "*-tinbronze": 225,
+      "*-bismuthbronze": 250,
+      "*-iron": 400,
+      "*-meteoriciron": 475
+    },
+    "condition": {
+      "when": "TethysServerPatches_MoreHackles",
+      "isValue": true
+    },
+    "dependsOn": [
+      {
+        "modid": "aldiclasses"
+      }
+    ]
+  },
+  {
+    "side": "Server",
     "file": "aldiclasses:recipes/smithing/hackle",
     "op": "AddMerge",
     "path": "/ingredient/allowedvariants",

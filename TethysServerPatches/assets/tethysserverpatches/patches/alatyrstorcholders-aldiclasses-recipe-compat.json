@@ -9,5 +9,16 @@
       { "modid": "aldiclasses" },
       { "modid": "alatyrstorcholders" }
     ]
+  },
+  {
+    "side": "Server",
+    "file": "tethysserverpatches:recipes/grid/alatyrstorcholders-smith",
+    "op": "Replace",
+    "path": "/1/enabled",
+    "value": true,
+    "dependsOn": [
+      { "modid": "aldiclasses" },
+      { "modid": "alatyrstorcholders" }
+    ]
   }
 ]

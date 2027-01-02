@@ -7,6 +7,7 @@ using TethysServerPatches.Config;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using TethysServerPatches.Utils;
 
 namespace TethysServerPatches;
 public abstract class TethysServerPatchesCore : ModSystem
@@ -133,6 +134,12 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryPatchCategory("purposefulstoragecompatfiles");
         }
 
+        if (api.ModLoader.IsModEnabled("dryingspeedoverhaul"))
+        {
+            Logger.Notification("Patching category dryingspeedoverhaulnullfix");
+            TryPatchCategory("dryingspeedoverhaulnullfix");
+        }
+
         // The snow swapping it replaces only runs on the client.
         if (api.Side == EnumAppSide.Client && api.ModLoader.IsModEnabled("snowshoesforked"))
         {
@@ -154,6 +161,9 @@ public abstract class TethysServerPatchesCore : ModSystem
 
         Logger.Notification("Patching category cookingrecipereentrancyfix");
         TryPatchCategory("cookingrecipereentrancyfix");
+
+        Logger.Notification("Patching category craftinggridsearchlag");
+        TryPatchCategory("craftinggridsearchlag");
 
         Logger.Notification("Patching category quenchannealing");
         TryPatchCategory("quenchannealing");
@@ -209,6 +219,8 @@ public abstract class TethysServerPatchesCore : ModSystem
                 throw new Exception($"Failed to register channel {ModId} on side {api.Side}");
 
         NetworkChannel.RegisterMessageType(typeof(Configuration));
+
+        if (api.ModLoader.IsModEnabled("scarecrow")) ScarecrowLegacyEntitiesUtil.Register(api);
     }
 
     public override void Dispose()
@@ -234,6 +246,9 @@ public abstract class TethysServerPatchesCore : ModSystem
             TryUnpatchCategory("improvedmetallurgystainlesssteel");
             TryUnpatchCategory("snowshoeswalklag");
             TryUnpatchCategory("purposefulstoragecompatfiles");
+            TryUnpatchCategory("dryingspeedoverhaulnullfix");
+            TryUnpatchCategory("craftinggridsearchlag");
+            Patches.InventoryCraftingGrid_FindMatchingRecipe_SearchLag.Clear();
         }
         NetworkChannel = null;
         HarmonyInstance = null;

@@ -48,6 +48,16 @@ namespace TethysServerPatches
             }
         }
 
+        // After every mod's items are loaded and before they are sent to clients
+        public override void AssetsFinalize(ICoreAPI api)
+        {
+            base.AssetsFinalize(api);
+
+            var multiplier = Configuration.VanillaTweaks.HoeDurabilityMultiplier;
+            var hoes = HoeDurabilityUtil.Apply(api.World.Items, multiplier);
+            if (hoes > 0) Logger.Notification($"Multiplied the durability of {hoes} hoes by {multiplier}");
+        }
+
         private void Event_ChunkColumnLoaded(Vec2i chunkCoord, IWorldChunk[] chunks)
         {
             var converted = ChandelierCraftMigrationUtil.ConvertColumn(ServerApi, chunkCoord, chunks, Logger);
@@ -118,6 +128,7 @@ namespace TethysServerPatches
             api.World.Config.SetBool("TethysServerPatches_ForestPreserve_ReduceWoodOutputs", configInstance.ForestPreservePatches.ReduceWoodOutputs);
             api.World.Config.SetBool("TethysServerPatches_LongTermFood_DisableSoybeanMilkPressing", configInstance.LongTermFoodPatches.DisableSoybeanMilkPressing);
             api.World.Config.SetBool("TethysServerPatches_CureFirewood_CharcoalPitFullEfficiency", configInstance.CureFirewoodPatches.CharcoalPitFullEfficiency);
+            api.World.Config.SetBool("TethysServerPatches_BetterHoe_VanillaStonePathRecipes", configInstance.BetterHoePatches.VanillaStonePathRecipes);
 
             // VS Roofing added its own chiseltools:itemtypes/truechisel behavior patch in 1.7.1,
             // making our own truechisel-* addmerge redundant (and duplicated) from that version on.

@@ -20,6 +20,13 @@ public class Configuration
     public EmberlandsSleepersPatchOptions EmberlandsSleepersPatches = new();
     public ChandelierCraftPatchOptions ChandelierCraftPatches = new();
     public ImprovedMetallurgyPatchOptions ImprovedMetallurgyPatches = new();
+    public BetterHoePatchOptions BetterHoePatches = new();
+}
+
+[ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
+public class BetterHoePatchOptions
+{
+    public bool VanillaStonePathRecipes = true;
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
@@ -44,6 +51,8 @@ public class VanillaTweaks
     public bool Annealing = true;
     public bool RandomElkGender = true;
     public PatchFlag RockWormSpawn = new();
+    // Applies to hoes from every mod. 1 = unchanged.
+    public float HoeDurabilityMultiplier = 2f;
 }
 
 [ProtoContract(ImplicitFields = ImplicitFields.AllPublic)]
